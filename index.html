@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#f8fafc">
+    <title>MultiTools - Marketplace Alat Serbaguna</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .no-select { user-select: none; -webkit-tap-highlight-color: transparent; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans overflow-x-hidden">
+
+    <div id="backdrop" onclick="closeAllPanels()" class="fixed inset-0 bg-slate-900/60 z-40 hidden backdrop-blur-sm transition-opacity opacity-0"></div>
+
+    <nav class="bg-white text-slate-800 sticky top-0 z-50 shadow-sm border-b border-slate-100">
+        <div class="container mx-auto px-4 md:px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-black tracking-tighter flex items-center gap-2 text-slate-900 cursor-pointer no-select">
+                <div class="bg-yellow-400 p-2 rounded-lg text-slate-900 leading-none">
+                    <i class="fa-solid fa-toolbox"></i>
+                </div>
+                Multi<span class="text-yellow-500">Tools</span>
+            </h1>
+
+            <div class="hidden md:flex flex-1 max-w-xl mx-8 relative">
+                <input type="text" id="searchInputDesktop" onkeyup="handleSearch('desktop')" placeholder="Cari palu, senter, pisau lipat..." class="w-full bg-slate-100 border border-slate-200 text-sm rounded-full pl-5 pr-12 py-2.5 focus:outline-none focus:ring-2 focus:ring-yellow-400 transition-all">
+                <button class="absolute right-4 top-2.5 text-slate-400 hover:text-yellow-500"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+
+            <div class="flex items-center gap-3 md:gap-6 no-select">
+                <button onclick="toggleSearchMobile()" class="md:hidden text-slate-600 hover:text-yellow-500 transition-colors text-lg"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button onclick="toggleCart()" class="text-slate-600 hover:text-yellow-500 transition-colors relative text-xl">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="cart-badge" class="absolute -top-1.5 -right-2 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center border-2 border-white transform transition-transform scale-0">0</span>
+                </button>
+                <div class="hidden sm:block w-px h-6 bg-slate-200"></div>
+                
+                <div id="user-menu" class="flex items-center gap-2 md:gap-3">
+                    </div>
+            </div>
+        </div>
+
+        <div id="mobileSearchPanel" class="md:hidden absolute w-full bg-white border-b border-slate-100 p-4 transform -translate-y-full transition-transform -z-10 shadow-lg">
+            <div class="relative">
+                <input type="text" id="searchInputMobile" onkeyup="handleSearch('mobile')" placeholder="Cari alat serbaguna..." class="w-full bg-slate-100 border border-slate-200 text-sm rounded-xl pl-4 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                <button onclick="toggleSearchMobile()" class="absolute right-4 top-3 text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="cartSidebar" class="fixed right-0 top-0 h-full w-full sm:w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50 flex flex-col">
+        <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+            <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-bag-shopping text-yellow-500"></i> Keranjang Belanja</h2>
+            <button onclick="toggleCart()" class="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-red-500 hover:bg-red-50 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4">
+            <div class="text-center py-10 text-slate-400 flex flex-col items-center justify-center h-full">
+                <i class="fa-solid fa-cart-arrow-down text-5xl mb-4 text-slate-200"></i>
+                <p>Keranjang masih kosong.</p>
+                <button onclick="toggleCart()" class="mt-4 text-sm font-bold text-yellow-600 hover:underline">Mulai Belanja</button>
+            </div>
+        </div>
+
+        <div class="p-5 border-t border-slate-100 bg-white">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-sm font-bold text-slate-500">Total Pembayaran:</span>
+                <span id="cart-total" class="text-xl font-black text-slate-800">Rp 0</span>
+            </div>
+            <button onclick="checkout()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow-lg transition-transform active:scale-95 flex justify-center items-center gap-2">
+                Checkout Sekarang <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <header class="bg-slate-900 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-900 to-slate-800 z-10"></div>
+        <img src="https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=1200&q=80" alt="Tools Background" class="absolute inset-0 w-full h-full object-cover opacity-20 object-center">
+        
+        <div class="container mx-auto px-4 md:px-6 py-16 md:py-24 relative z-20 flex flex-col md:flex-row items-center justify-between gap-10">
+            <div class="max-w-2xl text-center md:text-left">
+                <span class="inline-block py-1 px-3 rounded-full bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 text-xs font-bold uppercase tracking-wider mb-4 border-yellow-400">🔥 Promo Spesial Bulan Ini</span>
+                <h2 class="text-3xl md:text-5xl lg:text-6xl font-black text-white mb-4 leading-tight">Satu Alat, <br><span class="text-yellow-400 text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-400">Ribuan Solusi.</span></h2>
+                <p class="text-slate-300 text-sm md:text-lg mb-8 max-w-lg mx-auto md:mx-0 leading-relaxed">Temukan berbagai perkakas serba guna (Multi-tools) terbaik untuk kebutuhan rumah tangga, petualangan outdoor, hingga keadaan darurat.</p>
+                <div class="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
+                    <a href="#produk" class="bg-yellow-400 hover:bg-yellow-500 text-slate-900 px-8 py-3.5 rounded-xl font-bold transition-all shadow-lg shadow-yellow-400/20 flex justify-center items-center gap-2">
+                        Beli Sekarang <i class="fa-solid fa-bag-shopping"></i>
+                    </a>
+                    <a href="#kategori" class="bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/10 px-8 py-3.5 rounded-xl font-bold transition-all flex justify-center items-center">
+                        Jelajahi Kategori
+                    </a>
+                </div>
+            </div>
+            
+            <div class="hidden lg:block relative">
+                <div class="w-80 h-80 bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-full blur-3xl absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 opacity-30"></div>
+                <img src="https://images.unsplash.com/photo-1586878438183-b7337da50ea2?auto=format&fit=crop&w=400&q=80" alt="Swiss Army Knife" class="w-72 h-72 object-cover rounded-3xl shadow-2xl border-4 border-slate-800 rotate-6 relative z-10 hover:rotate-0 transition-transform duration-500">
+                <div class="absolute -bottom-6 -left-10 bg-white p-4 rounded-2xl shadow-xl z-20 flex items-center gap-3">
+                    <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600"><i class="fa-solid fa-shield-halved text-xl"></i></div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-bold">Garansi Resmi</p>
+                        <p class="text-sm font-black text-slate-800">1 Tahun</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="kategori" class="py-10 bg-white border-b border-slate-100">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="flex overflow-x-auto gap-4 md:justify-center hide-scroll pb-2 px-2 no-select">
+                <div class="flex flex-col items-center gap-2 cursor-pointer group min-w-[80px]">
+                    <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500 group-hover:bg-yellow-50 group-hover:text-yellow-600 group-hover:border-yellow-200 transition-all shadow-sm group-hover:shadow-md"><i class="fa-solid fa-campground text-xl md:text-2xl"></i></div>
+                    <span class="text-xs font-bold text-slate-600 group-hover:text-slate-900">Outdoor</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 cursor-pointer group min-w-[80px]">
+                    <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500 group-hover:bg-blue-50 group-hover:text-blue-600 group-hover:border-blue-200 transition-all shadow-sm group-hover:shadow-md"><i class="fa-solid fa-house-chimney text-xl md:text-2xl"></i></div>
+                    <span class="text-xs font-bold text-slate-600 group-hover:text-slate-900">Rumah</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 cursor-pointer group min-w-[80px]">
+                    <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500 group-hover:bg-red-50 group-hover:text-red-600 group-hover:border-red-200 transition-all shadow-sm group-hover:shadow-md"><i class="fa-solid fa-car text-xl md:text-2xl"></i></div>
+                    <span class="text-xs font-bold text-slate-600 group-hover:text-slate-900">Otomotif</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 cursor-pointer group min-w-[80px]">
+                    <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500 group-hover:bg-emerald-50 group-hover:text-emerald-600 group-hover:border-emerald-200 transition-all shadow-sm group-hover:shadow-md"><i class="fa-solid fa-hammer text-xl md:text-2xl"></i></div>
+                    <span class="text-xs font-bold text-slate-600 group-hover:text-slate-900">DIY / Hobi</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 cursor-pointer group min-w-[80px]">
+                    <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500 group-hover:bg-purple-50 group-hover:text-purple-600 group-hover:border-purple-200 transition-all shadow-sm group-hover:shadow-md"><i class="fa-solid fa-kit-medical text-xl md:text-2xl"></i></div>
+                    <span class="text-xs font-bold text-slate-600 group-hover:text-slate-900">Darurat</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main id="produk" class="container mx-auto px-4 md:px-6 py-12 md:py-16 min-h-[50vh]">
+        <div class="flex justify-between items-end mb-8">
+            <div>
+                <h3 class="text-2xl md:text-3xl font-black text-slate-800">Katalog Lengkap</h3>
+                <p class="text-sm text-slate-500 mt-1">Peralatan pilihan yang wajib kamu miliki.</p>
+            </div>
+        </div>
+        
+        <div id="loading" class="text-center py-20 text-slate-400 bg-white rounded-3xl border border-slate-100 shadow-sm">
+            <i class="fa-solid fa-circle-notch fa-spin text-4xl mb-4 text-yellow-400"></i>
+            <p class="font-bold text-slate-600">Menyiapkan Katalog...</p>
+        </div>
+
+        <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-100 shadow-sm">
+            <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-300 text-3xl"><i class="fa-solid fa-box-open"></i></div>
+            <h4 class="font-bold text-slate-700 text-lg">Alat tidak ditemukan</h4>
+            <p class="text-sm text-slate-500 mt-1">Coba gunakan kata kunci pencarian yang lain.</p>
+        </div>
+
+        <div id="product-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 hidden">
+            </div>
+    </main>
+
+    <section class="bg-slate-100 py-16 border-t border-slate-200">
+        <div class="container mx-auto px-4 md:px-6 text-center">
+            <h3 class="text-xl font-bold text-slate-400 uppercase tracking-widest mb-8">Brand & Mitra Tepercaya</h3>
+            <div class="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-60 grayscale">
+                <div class="flex items-center gap-2 text-2xl font-black"><i class="fa-solid fa-wrench"></i> FIXIT</div>
+                <div class="flex items-center gap-2 text-2xl font-black"><i class="fa-solid fa-mountain-sun"></i> SURVIVAL GEAR</div>
+                <div class="flex items-center gap-2 text-2xl font-black"><i class="fa-solid fa-bolt"></i> VOLTMAX</div>
+                <div class="flex items-center gap-2 text-2xl font-black hidden md:flex"><i class="fa-solid fa-shield-cat"></i> ARMORTOOLS</div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-900 text-slate-300 py-12 border-t border-slate-800">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12">
+                <div class="md:col-span-2">
+                    <h1 class="text-2xl font-black flex items-center gap-2 text-white mb-4">
+                        <i class="fa-solid fa-toolbox text-yellow-400"></i> Multi<span class="text-yellow-500">Tools</span>
+                    </h1>
+                    <p class="text-sm leading-relaxed max-w-sm">Marketplace penyedia perkakas serbaguna nomor 1 di Indonesia. Belanja aman, barang berkualitas, dan bergaransi resmi.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 uppercase tracking-wider text-sm">Bantuan</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-yellow-400 transition-colors">Cara Belanja</a></li>
+                        <li><a href="#" class="hover:text-yellow-400 transition-colors">Pengiriman & Resi</a></li>
+                        <li><a href="#" class="hover:text-yellow-400 transition-colors">Garansi & Retur</a></li>
+                        <li><a href="#" class="hover:text-yellow-400 transition-colors">Hubungi CS</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 uppercase tracking-wider text-sm">Ikuti Kami</h4>
+                    <div class="flex gap-4 text-xl">
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-yellow-500 hover:text-slate-900 transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-yellow-500 hover:text-slate-900 transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-yellow-500 hover:text-slate-900 transition-colors"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-12 pt-8 border-t border-slate-800 text-center text-xs">
+                <p>&copy; 2026 MultiTools Marketplace. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let allProducts = [];
+        let cartItems = [];
+
+        const formatRupiah = (angka) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+        };
+
+        const grid = document.getElementById('product-grid');
+        const loading = document.getElementById('loading');
+        const emptyState = document.getElementById('empty-state');
+        const cartSidebar = document.getElementById('cartSidebar');
+        const backdrop = document.getElementById('backdrop');
+        const searchMobile = document.getElementById('mobileSearchPanel');
+
+        // --- SISTEM AUTENTIKASI / USER MENU ---
+        function renderUserMenu() {
+            const userMenu = document.getElementById('user-menu');
+            const loggedUser = JSON.parse(localStorage.getItem('user'));
+
+            if(loggedUser) {
+                userMenu.innerHTML = `
+                    <button onclick="alert('Fitur tambah produk/jual barang segera hadir!')" class="hidden sm:flex bg-yellow-400 text-slate-900 px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs font-bold hover:bg-yellow-500 transition-colors shadow-sm items-center">
+                        <i class="fa-solid fa-plus mr-1"></i> Jual Barang
+                    </button>
+                    <div class="flex items-center gap-2 text-xs md:text-sm font-bold text-slate-700 sm:border-l sm:border-slate-200 sm:pl-4 ml-1">
+                        <i class="fa-solid fa-circle-user text-lg md:text-xl text-slate-400"></i> 
+                        <span class="hidden md:inline">Halo, ${loggedUser.name.split(' ')[0]}</span>
+                        <button onclick="logoutUser()" class="ml-1 text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded-md transition-colors" title="Logout"><i class="fa-solid fa-power-off"></i></button>
+                    </div>
+                `;
+            } else {
+                userMenu.innerHTML = `
+                    <a href="login.html" class="flex items-center gap-2 text-xs md:text-sm font-bold text-slate-600 hover:text-yellow-600 transition-colors bg-slate-100 hover:bg-yellow-50 px-3 md:px-4 py-2 rounded-lg">
+                        <span class="hidden sm:inline">Masuk / Daftar</span>
+                        <span class="sm:hidden">Masuk</span>
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    </a>
+                `;
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            window.location.reload();
+        }
+
+        // Panggil fungsi render menu saat halaman dimuat
+        renderUserMenu();
+
+        // --- UI TOGGLES ---
+        function toggleCart() {
+            const isClosed = cartSidebar.classList.contains('translate-x-full');
+            if(isClosed) {
+                cartSidebar.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+                setTimeout(() => backdrop.classList.remove('opacity-0'), 10);
+            } else {
+                cartSidebar.classList.add('translate-x-full');
+                backdrop.classList.add('opacity-0');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+            }
+        }
+
+        function toggleSearchMobile() {
+            searchMobile.classList.toggle('-translate-y-full');
+            searchMobile.classList.toggle('z-40');
+        }
+
+        function closeAllPanels() {
+            cartSidebar.classList.add('translate-x-full');
+            searchMobile.classList.add('-translate-y-full');
+            searchMobile.classList.remove('z-40');
+            backdrop.classList.add('opacity-0');
+            setTimeout(() => backdrop.classList.add('hidden'), 300);
+        }
+
+        // --- RENDER PRODUK ---
+        function renderProducts(productsToRender) {
+            loading.classList.add('hidden');
+            
+            if (productsToRender.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = productsToRender.map(item => `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-lg transition-all flex flex-col h-full group relative">
+                    <div class="h-36 md:h-48 overflow-hidden relative bg-slate-100">
+                        <img src="${item.image_url}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute top-2 left-2 bg-white/90 text-slate-800 text-[9px] md:text-xs font-bold px-2 py-1 rounded backdrop-blur-sm shadow-sm flex items-center gap-1">
+                            <i class="fa-solid fa-star text-yellow-400"></i> 5.0
+                        </div>
+                    </div>
+                    <div class="p-3 md:p-5 flex flex-col flex-1">
+                        <div class="text-[9px] md:text-[10px] text-slate-400 mb-1 font-semibold uppercase tracking-wider line-clamp-1">
+                            <i class="fa-solid fa-store mr-1"></i> ${item.seller_name || 'MultiTools Official'}
+                        </div>
+                        
+                        <h4 class="font-bold text-sm md:text-lg text-slate-800 mb-1 leading-tight line-clamp-2">${item.name}</h4>
+                        <p class="text-[10px] md:text-xs text-slate-500 mb-3 md:mb-4 line-clamp-2">${item.description}</p>
+                        
+                        <div class="mt-auto flex items-center justify-between">
+                            <span class="font-black text-sm md:text-lg text-yellow-600">${formatRupiah(item.price)}</span>
+                            <button onclick="addToCart(${item.id})" class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-yellow-400 hover:text-slate-900 transition-colors shadow-sm transform active:scale-90">
+                                <i class="fa-solid fa-cart-plus md:text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- SEARCH ---
+        function handleSearch(source) {
+            const inputId = source === 'desktop' ? 'searchInputDesktop' : 'searchInputMobile';
+            const keyword = document.getElementById(inputId).value.toLowerCase();
+            
+            if(source === 'desktop') document.getElementById('searchInputMobile').value = keyword;
+            if(source === 'mobile') document.getElementById('searchInputDesktop').value = keyword;
+
+            const filtered = allProducts.filter(p => 
+                p.name.toLowerCase().includes(keyword) || 
+                p.description.toLowerCase().includes(keyword)
+            );
+            renderProducts(filtered);
+            
+            if(keyword.length > 0) {
+                document.getElementById('produk').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // --- CART SYSTEM ---
+        function addToCart(productId) {
+            const product = allProducts.find(p => p.id === productId);
+            if(!product) return;
+
+            const existingItem = cartItems.find(item => item.id === productId);
+            if(existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cartItems.push({ ...product, qty: 1 });
+            }
+
+            renderCart();
+            
+            const badge = document.getElementById('cart-badge');
+            badge.classList.add('scale-125');
+            setTimeout(() => badge.classList.remove('scale-125'), 200);
+        }
+
+        function removeCartItem(index) {
+            cartItems.splice(index, 1);
+            renderCart();
+        }
+
+        function changeQty(index, amount) {
+            if(cartItems[index].qty + amount > 0) {
+                cartItems[index].qty += amount;
+                renderCart();
+            } else {
+                removeCartItem(index);
+            }
+        }
+
+        function renderCart() {
+            const cartContainer = document.getElementById('cart-items');
+            const badge = document.getElementById('cart-badge');
+            const totalEl = document.getElementById('cart-total');
+            
+            const totalItems = cartItems.reduce((sum, item) => sum + item.qty, 0);
+            badge.innerText = totalItems;
+            if(totalItems > 0) badge.classList.remove('scale-0');
+            else badge.classList.add('scale-0');
+
+            if(cartItems.length === 0) {
+                cartContainer.innerHTML = `
+                    <div class="text-center py-10 text-slate-400 flex flex-col items-center justify-center h-full">
+                        <i class="fa-solid fa-cart-arrow-down text-5xl mb-4 text-slate-200"></i>
+                        <p>Keranjang masih kosong.</p>
+                        <button onclick="toggleCart()" class="mt-4 text-sm font-bold text-yellow-600 hover:underline">Mulai Belanja</button>
+                    </div>`;
+                totalEl.innerText = "Rp 0";
+                return;
+            }
+
+            let grandTotal = 0;
+            cartContainer.innerHTML = cartItems.map((item, index) => {
+                const subtotal = item.price * item.qty;
+                grandTotal += subtotal;
+                return `
+                <div class="flex gap-3 bg-white p-3 rounded-xl border border-slate-100 shadow-sm relative">
+                    <img src="${item.image_url}" class="w-16 h-16 object-cover rounded-lg bg-slate-50">
+                    <div class="flex-1 flex flex-col justify-between">
+                        <h4 class="font-bold text-slate-800 text-xs leading-tight pr-5">${item.name}</h4>
+                        <div class="flex justify-between items-end mt-2">
+                            <span class="font-bold text-yellow-600 text-sm">${formatRupiah(item.price)}</span>
+                            <div class="flex items-center gap-2 bg-slate-50 rounded-lg p-1 border border-slate-200">
+                                <button onclick="changeQty(${index}, -1)" class="w-5 h-5 flex items-center justify-center bg-white rounded shadow-sm text-slate-500 hover:text-slate-900"><i class="fa-solid fa-minus text-[10px]"></i></button>
+                                <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                                <button onclick="changeQty(${index}, 1)" class="w-5 h-5 flex items-center justify-center bg-white rounded shadow-sm text-slate-500 hover:text-slate-900"><i class="fa-solid fa-plus text-[10px]"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="removeCartItem(${index})" class="absolute top-2 right-2 text-slate-300 hover:text-red-500 p-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                </div>
+            `}).join('');
+
+            totalEl.innerText = formatRupiah(grandTotal);
+        }
+
+        function checkout() {
+            const loggedUser = JSON.parse(localStorage.getItem('user'));
+            if(cartItems.length === 0) return alert("Keranjang kosong!");
+            if(!loggedUser) {
+                alert("Silakan Masuk/Daftar terlebih dahulu untuk melakukan Checkout.");
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            alert(`Berhasil Checkout!\nTotal Bayar: ${document.getElementById('cart-total').innerText}\nPesanan akan diproses untuk ${loggedUser.name}.`);
+            cartItems = [];
+            renderCart();
+            toggleCart();
+        }
+
+        // --- FETCH DATA DARI API LARAVEL/NODE ---
+        fetch('http://localhost:3001/api/products')
+            .then(res => {
+                if(!res.ok) throw new Error("API Offline");
+                return res.json();
+            })
+            .then(response => {
+                allProducts = response.data;
+                renderProducts(allProducts);
+            })
+            .catch(err => {
+                console.log("Backend tidak terhubung. Memuat Dummy Data untuk keperluan UI.");
+                
+                allProducts = [
+                    { id: 1, name: "Palu Survival 12-in-1", description: "Palu baja karbon kokoh yang terintegrasi dengan tang, pisau, obeng, dan gergaji mini.", price: 125000, image_url: "https://images.unsplash.com/photo-1572981779307-38b8cabb2407?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 2, name: "Pisau Lipat Swiss Army Premium", description: "Pisau lipat multifungsi anti karat dengan belasan fungsi ringkas. Wajib punya untuk keadaan darurat.", price: 250000, image_url: "https://images.unsplash.com/photo-1586878438183-b7337da50ea2?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 3, name: "Senter Taktis LED + Powerbank", description: "Senter super terang anti air (waterproof) yang bisa charge HP dan dilengkapi pemecah kaca.", price: 85000, image_url: "https://images.unsplash.com/photo-1527447473722-c3132bf52ce1?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 4, name: "Obeng Presisi Set 45 Pcs", description: "Set obeng magnetik super lengkap untuk membongkar HP, laptop, kacamata, dan elektronik kecil.", price: 95000, image_url: "https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 5, name: "Sekop Lipat Military Grade", description: "Sekop kemah ringan berbahan carbon steel. Bisa dilipat dengan mata gergaji di satu sisinya.", price: 110000, image_url: "https://images.unsplash.com/photo-1580211142510-44ec7827e852?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 6, name: "Tang Crimping Multifungsi", description: "Tang baja murni untuk mengupas kabel, memotong kawat, dan menjepit plat dengan kuat.", price: 65000, image_url: "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 7, name: "Kartu Survival 18-in-1 (Ninja Wallet)", description: "Alat serbaguna sebesar kartu kredit yang muat di dompet. Berfungsi sebagai pembuka botol, penggaris, kunci pas, hingga stand HP.", price: 35000, image_url: "https://images.unsplash.com/photo-1622322384725-789bfbc3cb35?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 8, name: "Gelang Paracord 5-in-1", description: "Gelang survival berbahan tali parasut kuat, dilengkapi peluit darurat, kompas, dan pemantik api (fire starter).", price: 45000, image_url: "https://images.unsplash.com/photo-1534281313361-b54131de5d09?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 9, name: "Kapak Taktis Tomahawk", description: "Kapak multifungsi berbahan stainless steel tebal, gagang anti slip, cocok untuk membelah kayu di hutan.", price: 185000, image_url: "https://images.unsplash.com/photo-1589578663803-0edbf2fae9ed?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 10, name: "Gantungan Kunci Carabiner Multi", description: "Carabiner tangguh yang memiliki mata pisau kecil bersembunyi dan pembuka tutup botol.", price: 55000, image_url: "https://images.unsplash.com/photo-1521405924368-64c5b828f0f7?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 11, name: "Gergaji Kawat Baja (Wire Saw)", description: "Gergaji darurat berbentuk kawat tipis yang fleksibel namun bisa memotong kayu, pipa plastik, hingga tulang.", price: 25000, image_url: "https://images.unsplash.com/photo-1586878361730-1c3905cfd2d7?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 12, name: "Pena Taktis Pemecah Kaca (Tactical Pen)", description: "Pulpen solid berbahan tungsten steel yang ujungnya berfungsi ganda sebagai alat pemecah kaca mobil di saat darurat.", price: 75000, image_url: "https://images.unsplash.com/photo-1590740925298-500e5db7d298?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 13, name: "Senter Kepala (Headlamp) Sensor", description: "Headlamp LED super terang dengan sensor gerak (cukup lambaikan tangan untuk On/Off), tahan air.", price: 120000, image_url: "https://images.unsplash.com/photo-1533618170940-023a31c51010?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 14, name: "Penggaris Siku Lipat Multifungsi", description: "Penggaris ukur sudut yang bisa dilipat jadi berbagai bentuk. Sangat berguna untuk tukang kayu atau pembuat keramik lantai.", price: 55000, image_url: "https://images.unsplash.com/photo-1540104539488-92a51bbc0410?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 15, name: "Tang Kombinasi Baja Karbon", description: "Alat bengkel esensial berbahan Cr-V (Chromium Vanadium) yang tahan karat dan cengkeraman super kuat.", price: 80000, image_url: "https://images.unsplash.com/photo-1581244277943-fe4a9c777189?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" },
+                    { id: 16, name: "Kunci Pas Universal (Magic Wrench)", description: "Satu kunci pas yang dapat mencengkeram semua jenis mur dan baut berbagai ukuran (9mm - 32mm) secara otomatis.", price: 105000, image_url: "https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=400&q=80", seller_name: "Toko MultiTools" }
+                ];
+                
+                setTimeout(() => renderProducts(allProducts), 800);
+            });
+    </script>
+</body>
+</html>
