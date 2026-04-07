@@ -40,6 +40,9 @@
                     <i class="fa-solid fa-cart-shopping"></i>
                     <span id="cart-badge" class="absolute -top-1.5 -right-2 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center border-2 border-white transform transition-transform scale-0">0</span>
                 </button>
+                <a href="jual.html" class="bg-yellow-400 text-slate-900 px-3 py-2 rounded-lg text-sm font-bold hover:bg-yellow-500 transition-colors shadow-sm flex items-center gap-1">
+                    <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Jual</span>
+                </a>
                 <div class="hidden sm:block w-px h-6 bg-slate-200"></div>
                 
                 <div id="user-menu" class="flex items-center gap-2 md:gap-3">
@@ -175,6 +178,18 @@
         </div>
     </section>
 
+    <section id="riwayat-section" class="bg-white py-16 border-t border-slate-200 hidden">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="max-w-4xl mx-auto text-center">
+                <h3 class="text-2xl md:text-3xl font-black text-slate-800 mb-4">Riwayat Pembelian & Penjualan</h3>
+                <p class="text-slate-600 mb-8">Lihat semua transaksi Anda, baik pembelian maupun penjualan barang.</p>
+                <a href="riwayat.html" class="inline-block bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold px-8 py-3 rounded-xl transition-colors shadow-md shadow-yellow-400/20">
+                    Lihat Riwayat <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
     <footer class="bg-slate-900 text-slate-300 py-12 border-t border-slate-800">
         <div class="container mx-auto px-4 md:px-6">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12">
@@ -223,22 +238,28 @@
         const backdrop = document.getElementById('backdrop');
         const searchMobile = document.getElementById('mobileSearchPanel');
 
-        // --- SISTEM AUTENTIKASI / USER MENU ---
+        // --- SISTEM AUTENTIKASI / USER MENU (DIPERBAIKI) ---
         function renderUserMenu() {
             const userMenu = document.getElementById('user-menu');
-            const loggedUser = JSON.parse(localStorage.getItem('user'));
+            let loggedUser = null;
+            
+            try {
+                loggedUser = JSON.parse(localStorage.getItem('user'));
+            } catch(e) {}
 
-            if(loggedUser) {
+        // Pengaman: Cek apakah user ada DAN memiliki atribut 'name'
+            if(loggedUser && loggedUser.name) {
                 userMenu.innerHTML = `
-                    <button onclick="alert('Fitur tambah produk/jual barang segera hadir!')" class="hidden sm:flex bg-yellow-400 text-slate-900 px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs font-bold hover:bg-yellow-500 transition-colors shadow-sm items-center">
-                        <i class="fa-solid fa-plus mr-1"></i> Jual Barang
-                    </button>
                     <div class="flex items-center gap-2 text-xs md:text-sm font-bold text-slate-700 sm:border-l sm:border-slate-200 sm:pl-4 ml-1">
-                        <i class="fa-solid fa-circle-user text-lg md:text-xl text-slate-400"></i> 
-                        <span class="hidden md:inline">Halo, ${loggedUser.name.split(' ')[0]}</span>
+                        <a href="history.html" class="flex items-center gap-1.5 md:gap-2 hover:text-yellow-600 transition-colors cursor-pointer group" title="Lihat Riwayat Pesanan">
+                            <i class="fa-solid fa-clock-rotate-left text-lg md:text-xl text-slate-400 group-hover:text-yellow-500 transition-colors"></i> 
+                            <span class="hidden md:inline group-hover:underline">Halo, ${loggedUser.name.split(' ')[0]}</span>
+                        </a>
                         <button onclick="logoutUser()" class="ml-1 text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded-md transition-colors" title="Logout"><i class="fa-solid fa-power-off"></i></button>
                     </div>
                 `;
+                // Tampilkan section riwayat
+                document.getElementById('riwayat-section').classList.remove('hidden');
             } else {
                 userMenu.innerHTML = `
                     <a href="login.html" class="flex items-center gap-2 text-xs md:text-sm font-bold text-slate-600 hover:text-yellow-600 transition-colors bg-slate-100 hover:bg-yellow-50 px-3 md:px-4 py-2 rounded-lg">
@@ -247,6 +268,8 @@
                         <i class="fa-solid fa-arrow-right-to-bracket"></i>
                     </a>
                 `;
+                // Sembunyikan section riwayat
+                document.getElementById('riwayat-section').classList.add('hidden');
             }
         }
 
@@ -256,7 +279,6 @@
             window.location.reload();
         }
 
-        // Panggil fungsi render menu saat halaman dimuat
         renderUserMenu();
 
         // --- UI TOGGLES ---
